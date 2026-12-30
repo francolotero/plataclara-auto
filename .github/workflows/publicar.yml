@@ -1,0 +1,24 @@
+name: Publicar reel
+on:
+  schedule:
+    # Hora UTC: 12:17 en Argentina, uno por día.
+    # Cada 3 horas, de 9 a 21: cambiar por "17 0,12,15,18,21 * * *"
+    - cron: "17 15 * * *"
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: Solo mostrar qué publicaría
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 publicar.py ${{ inputs.simular && '--simular' || '' }}
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
